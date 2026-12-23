@@ -1,6 +1,40 @@
 package main
 
-import "testing"
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+)
+
+// Le faux serveur ne connaît, comme l'interface Web de Deluge 2, que « daemon.get_version ».
+func TestDelugeVersion(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var q struct {
+			Method string `json:"method"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&q)
+		reply := map[string]any{"id": 1, "error": nil, "result": true}
+		switch q.Method {
+		case "auth.login", "web.connected":
+		case "daemon.get_version":
+			reply["result"] = "2.2.0"
+		default:
+			reply["result"], reply["error"] = nil, map[string]any{"message": "Unknown method", "code": 2}
+		}
+		_ = json.NewEncoder(w).Encode(reply)
+	}))
+	defer srv.Close()
+
+	tc, err := newTorrentClient(ClientConfig{Type: "deluge", URL: srv.URL, Password: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := tc.Test(context.Background()); err != nil || v != "Deluge 2.2.0" {
+		t.Fatalf("test du client : %q, %v", v, err)
+	}
+}
 
 func TestGroupCrossSeeds(t *testing.T) {
 	list := []ClientTorrent{

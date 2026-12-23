@@ -517,7 +517,8 @@ func (d *delugeClient) Test(ctx context.Context) (string, error) {
 		return "", err
 	}
 	var v string
-	err := d.call(ctx, "daemon.info", nil, &v)
+	// Deluge 2 : l'interface Web ne propose plus « daemon.info » (Unknown method).
+	err := d.call(ctx, "daemon.get_version", nil, &v)
 	return "Deluge " + v, err
 }
 
