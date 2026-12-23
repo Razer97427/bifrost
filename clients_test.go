@@ -13,8 +13,12 @@ func TestDelugeVersion(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var q struct {
 			Method string `json:"method"`
+			Params []any  `json:"params"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&q)
+		if q.Params == nil {
+			t.Errorf("%s : « params » doit être une liste, pas null", q.Method)
+		}
 		reply := map[string]any{"id": 1, "error": nil, "result": true}
 		switch q.Method {
 		case "auth.login", "web.connected":

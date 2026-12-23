@@ -464,6 +464,9 @@ type delugeClient struct {
 
 func (d *delugeClient) call(ctx context.Context, method string, params []any, out any) error {
 	d.id++
+	if params == nil {
+		params = []any{} // « null » fait planter Deluge : il attend toujours une liste
+	}
 	body, _ := json.Marshal(map[string]any{"method": method, "params": params, "id": d.id})
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, d.base+"/json", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
