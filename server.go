@@ -1078,7 +1078,29 @@ func groupCrossSeeds(list []ClientTorrent, siteURL string) []clientEntry {
 	for _, k := range order {
 		out = append(out, *byPath[k])
 	}
+	markSameFileOnSite(out)
 	return out
+}
+
+// markSameFileOnSite reporte « déjà sur Draupnirr » sur les copies rangées
+// ailleurs (dossiers cross-seed) : même nom et même taille qu'une release déjà
+// sur le site. Seule la marque change, les lignes restent séparées.
+func markSameFileOnSite(list []clientEntry) {
+	type file struct {
+		name string
+		size int64
+	}
+	onSite := map[file]bool{}
+	for _, e := range list {
+		if e.OnDraupnirr && e.Size > 0 {
+			onSite[file{e.Name, e.Size}] = true
+		}
+	}
+	for i := range list {
+		if onSite[file{list[i].Name, list[i].Size}] {
+			list[i].OnDraupnirr = true
+		}
+	}
 }
 
 // ---- cross-seed ----

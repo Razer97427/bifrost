@@ -20,6 +20,25 @@ func TestGroupCrossSeeds(t *testing.T) {
 	}
 }
 
+func TestGroupCrossSeedsSameFileElsewhere(t *testing.T) {
+	list := []ClientTorrent{
+		// La copie cross-seed arrive avant celle de Draupnirr : l'ordre ne doit pas compter.
+		{Hash: "a", Name: "Rel.mkv", Size: 100, Path: "/d/cross-seed/C411/Rel.mkv", Progress: 1, Trackers: []string{"tracker.other"}},
+		{Hash: "b", Name: "Rel.mkv", Size: 100, Path: "/d/complete/Rel.mkv", Progress: 1, Trackers: []string{"draupnirr.xyz"}},
+		{Hash: "c", Name: "Rel.mkv", Size: 101, Path: "/d/autre-taille/Rel.mkv", Progress: 1},
+		{Hash: "d", Name: "Autre.mkv", Size: 100, Path: "/d/complete/Autre.mkv", Progress: 1},
+	}
+	out := groupCrossSeeds(list, "https://draupnirr.xyz")
+	if len(out) != 4 {
+		t.Fatalf("les lignes ne doivent pas être fusionnées : %+v", out)
+	}
+	for i, want := range []bool{true, true, false, false} {
+		if out[i].OnDraupnirr != want {
+			t.Fatalf("ligne %d (%s, %d) : on_draupnirr = %v, attendu %v", i, out[i].Path, out[i].Size, out[i].OnDraupnirr, want)
+		}
+	}
+}
+
 func TestMapPath(t *testing.T) {
 	maps := []PathMap{
 		{From: "/media/D_Test", To: `D:\Test`},
