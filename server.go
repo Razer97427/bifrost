@@ -1142,6 +1142,15 @@ func (s *server) crossScan(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"rows": rows, "matched": matched})
 }
 
+func hasHash(list []ClientTorrent, hash string) bool {
+	for _, ct := range list {
+		if strings.EqualFold(ct.Hash, hash) {
+			return true
+		}
+	}
+	return false
+}
+
 // crossAdd : télécharge le .torrent Draupnirr de la correspondance, vérifie
 // que l'arborescence est bien sur le disque, puis l'ajoute au client sur ces
 // données. Rien n'est haché ; le client re-vérifie sauf skip check.
@@ -1190,17 +1199,35 @@ func (s *server) crossAdd(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
+	var undo func()
+	detail := "ajouté au client sur "
 	if len(problems) > 0 {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "arborescence différente, cross-seed refusé", "problems": problems})
-		return
+		_, remote := s.source().(*remoteSource)
+		if cfg.LinkDir == "" || remote {
+			writeJSON(w, http.StatusConflict, map[string]any{"error": "arborescence différente, cross-seed refusé", "problems": problems})
+			return
+		}
+		// Mêmes données sous d'autres noms : vérifiées puis hardliées.
+		undo, err = linkLayout(r.Context(), raw, t, in.Path, cfg.LinkDir)
+		if err != nil {
+			writeJSON(w, http.StatusConflict, map[string]any{"error": "arborescence différente, hardlinks impossibles : " + err.Error(), "problems": problems})
+			return
+		}
+		savePath, detail = cfg.LinkDir, "données vérifiées, hardlinks créés et ajout au client sur "
 	}
 	if err := tc.Add(r.Context(), raw, savePath, cfg.SkipCheck, cfg.Label); err != nil {
+		// Les liens ne sont retirés que si le client n'a vraiment pas le torrent.
+		if undo != nil {
+			if list, lerr := tc.List(context.WithoutCancel(r.Context())); lerr == nil && !hasHash(list, t.InfoHash) {
+				undo()
+			}
+		}
 		fail(w, err)
 		return
 	}
 	s.hist.record(histEvent{Kind: evCrossSeed, Source: sourceName(s.source()), Path: in.Path, Name: t.Name, Size: t.Size, InfoHash: t.InfoHash,
-		ID: in.ID, URL: site + "/torrents/" + in.ID, Detail: "ajouté au client sur " + savePath})
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "name": t.Name, "infohash": t.InfoHash, "save_path": savePath})
+		ID: in.ID, URL: site + "/torrents/" + in.ID, Detail: detail + savePath})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "name": t.Name, "infohash": t.InfoHash, "save_path": savePath, "linked": undo != nil})
 }
 
 // ---- mode lot ----

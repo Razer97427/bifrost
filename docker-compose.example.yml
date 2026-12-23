@@ -11,6 +11,8 @@ services:
     volumes:
       - bifrost-config:/config
       - /home/moi/downloads:/data:ro
+      # Cross-seed par hardlinks (réglage « dossier des hardlinks ») : monte les
+      # données sans « :ro », dans un seul montage.
       # Client torrent hors de ce conteneur : dans Réglages › Client torrent,
       # déclare « /data = /home/moi/downloads » (ou D:\Downloads sous Windows).
     # Mise à jour automatique « à distance » : décommente Watchtower.

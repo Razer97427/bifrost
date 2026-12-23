@@ -439,6 +439,8 @@
         <label>Catégorie / label à poser<input id="cl_label" placeholder="draupnirr"></label>
       </div>
       <label class="switch"><input type="checkbox" id="cl_skip"><span></span>Ne pas re-vérifier les données (skip check)</label>
+      <label>Cross-seed : dossier des hardlinks (facultatif)<input id="cl_links" spellcheck="false" placeholder="/data/downloads/cross-seed/Draupnirr"></label>
+      <p class="mut">Quand les noms diffèrent de ceux du .torrent Draupnirr, Bifröst vérifie les données morceau par morceau puis crée ici des hardlinks avec les bons noms : aucune place en plus, fichiers d'origine intacts. Même volume que les données, accessible en écriture. Vide : désactivé.</p>
       <label>Correspondance des chemins (une par ligne : chemin vu par Bifröst = chemin vu par le client)<textarea id="cl_paths" class="short" spellcheck="false" placeholder="/media/D_Test = D:\Test"></textarea></label>
       <p class="mut">Seulement si Bifröst et le client ne voient pas les données au même endroit, par exemple Bifröst en Docker et qBittorrent sous Windows. Sans ça, le client reçoit un chemin qu'il ne connaît pas et reste à 0 %.</p>
       <div class="row end"><button id="clDetect" type="button"><svg class="i"><use href="#i-search"/></svg>Détecter sur ce poste</button><button class="primary" id="clTest" type="button">Tester le client</button></div>

@@ -54,7 +54,7 @@ async function load(){const s=await api('GET','/ui/state');st.state=s;const c=s.
   $('mi').className='status '+(s.mediainfo?'ok':'warn');
   $('mi').innerHTML=s.mediainfo?ico('check')+'<span>mediainfo présent : les facettes seront lues dans les fichiers.</span>':ico('alert')+'<span>mediainfo absent — installe-le : <code>'+esc(s.mediainfo_hint)+'</code>. Sans lui, les facettes sont déclarées à la main et Ratatosk les vérifie.</span>';
   document.querySelector(`input[name=src][value=${c.source==='ssh'?'ssh':'local'}]`).checked=true;$('sshbox').hidden=c.source!=='ssh';
-  $('cl_type').value=c.client?.type||'';$('cl_url').value=c.client?.url||'';$('cl_user').value=c.client?.user||'';$('cl_label').value=c.client?.label||'';$('cl_skip').checked=!!c.client?.skip_check;$('cl_paths').value=(c.client?.path_map||[]).map(m=>m.from+' = '+m.to).join('\n');
+  $('cl_type').value=c.client?.type||'';$('cl_url').value=c.client?.url||'';$('cl_user').value=c.client?.user||'';$('cl_label').value=c.client?.label||'';$('cl_skip').checked=!!c.client?.skip_check;$('cl_links').value=c.client?.link_dir||'';$('cl_paths').value=(c.client?.path_map||[]).map(m=>m.from+' = '+m.to).join('\n');
   $('autoUpd').checked=!!s.auto_update;$('batchIntro').open=!c.batch_intro_hidden;$('excl').value=(c.exclude||[]).join('\n');
   if(s.update){$('upd').hidden=false;$('updTitle').textContent='Bifröst '+s.update.version+' est disponible (tu as '+s.version+')';
     let notes=s.update.notes||'';
@@ -108,7 +108,7 @@ $('sshTest').onclick=()=>run($('sshTest'),async()=>{sshSteps([{ok:true,label:'Co
       $('hostkeyAccept').onclick=()=>run($('hostkeyAccept'),async()=>{await api('POST','/ui/ssh/accept',{key:r.hostkey.Key});$('hostkey').hidden=true;$('sshTest').click()})}
     else if(r.steps.every(x=>x.ok)){document.querySelector('input[name=src][value=ssh]').checked=true;await api('POST','/ui/settings',{source:'ssh'});if(st.me&&st.mode==='dir')browse('')}}
   catch(e){sshSteps([{ok:false,label:e.message}])}});
-const clCfg=()=>({type:$('cl_type').value,url:$('cl_url').value.trim(),user:$('cl_user').value.trim(),password:$('cl_pass').value,label:$('cl_label').value.trim(),skip_check:$('cl_skip').checked,
+const clCfg=()=>({type:$('cl_type').value,url:$('cl_url').value.trim(),user:$('cl_user').value.trim(),password:$('cl_pass').value,label:$('cl_label').value.trim(),skip_check:$('cl_skip').checked,link_dir:$('cl_links').value.trim(),
   path_map:$('cl_paths').value.split('\n').map(l=>{const i=l.indexOf('=');return i<1?{}:{from:l.slice(0,i).trim(),to:l.slice(i+1).trim()}}).filter(m=>m.from&&m.to)});
 $('clDetect').onclick=()=>run($('clDetect'),async()=>{$('clMsg').className='status';$('clMsg').textContent='Sondage des ports habituels…';
   const r=await api('GET','/ui/client/detect');const c=(r.clients||[])[0];
@@ -387,7 +387,7 @@ function renderCross(){const only=$('crossOnly').checked;const rows=st.cross.fil
   $('crossList').innerHTML='<div class="x h"><span>Dans ton client</span><span class="r">Taille</span><span>Sur Draupnirr</span><span></span></div>'+(rows.map(crossRow).join('')||'<div class="empty"><span>Rien à afficher.</span></div>');
   [...$('crossList').querySelectorAll('[data-add]')].forEach(b=>b.onclick=()=>crossAdd(b.dataset.add,b))}
 async function crossAdd(hash,btn){const r=st.cross.find(x=>x.hash===hash);if(!r||!r.match)return;const row=btn.closest('.x');const cell=btn.parentElement;
-  await run(btn,async()=>{try{const res=await api('POST','/ui/crossseed/add',{path:r.path,id:r.match.id});r.done=true;cell.innerHTML=`<span class="ok">${ico('check')} ajouté au client</span>`;toast('Cross-seed ajouté : '+res.name,'ok')}
+  await run(btn,async()=>{try{const res=await api('POST','/ui/crossseed/add',{path:r.path,id:r.match.id});r.done=true;cell.innerHTML=`<span class="ok">${ico('check')} ajouté au client</span>`;toast('Cross-seed ajouté'+(res.linked?' (hardlinks créés)':'')+' : '+res.name,'ok')}
     catch(e){const msg=(e.problems||[]).join(' · ')||e.message;cell.innerHTML=`<span class="err" title="${esc(msg)}">${ico('alert')} refusé</span>`;row.title=msg;toast(msg,'err')}})}
 $('crossScan').onclick=()=>run($('crossScan'),async()=>{$('crossList').innerHTML='<div class="empty"><span>Lecture du client et comparaison avec Draupnirr…</span></div>';
   try{const r=await api('GET','/ui/crossseed/scan');st.cross=(r.rows||[]).map(x=>({...x,done:false}));renderCross();toast(`${r.matched} correspondance(s) trouvée(s)`,r.matched?'ok':'info')}

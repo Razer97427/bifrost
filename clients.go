@@ -26,6 +26,9 @@ type ClientConfig struct {
 	Password  string `json:"password"`
 	Label     string `json:"label"`
 	SkipCheck bool   `json:"skip_check"`
+	// Cross-seed quand les noms diffèrent : dossier où créer des hardlinks
+	// portant les noms du .torrent (vide = désactivé).
+	LinkDir string `json:"link_dir,omitempty"`
 	// Quand Bifröst et le client ne voient pas les données au même endroit
 	// (Bifröst en Docker, qBittorrent sous Windows : /media/D_Test ↔ D:\Test).
 	PathMap []PathMap `json:"path_map,omitempty"`
