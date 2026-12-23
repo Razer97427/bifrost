@@ -42,7 +42,7 @@ Uploader proprement, c'est fastidieux : créer le `.torrent` avec le bon tag sou
 
 ### Cross-seed en un clic
 
-Ce que tu seedes déjà pour d'autres trackers et qui existe sur Draupnirr se remet en seed ici aussi. Bifröst compare ton client au catalogue par **taille exacte**, départage par le nom, puis vérifie **fichier par fichier** que l'arborescence du `.torrent` Draupnirr est bien sur tes données avant de l'ajouter au client. Rien n'est téléchargé, rien n'est haché. Les cross-seeds déjà présents, sous quelque domaine de tracker que ce soit, ne sont jamais proposés.
+Ce que tu seedes déjà pour d'autres trackers et qui existe sur Draupnirr se remet en seed ici aussi. Bifröst compare ton client au catalogue par **taille exacte**, départage par le nom, puis vérifie **fichier par fichier** que l'arborescence du `.torrent` Draupnirr est bien sur tes données avant de l'ajouter au client. Rien n'est téléchargé, rien n'est haché. Si les noms diffèrent, un **dossier des hardlinks** (réglage facultatif du client) permet quand même le cross-seed : les données sont alors vérifiées morceau par morceau, puis des hardlinks portant les noms du `.torrent` y sont créés (fichiers d'origine intacts). Ce dossier doit être sur le même volume, et en Docker dans le même montage, que les données, en écriture. Les cross-seeds déjà présents, sous quelque domaine de tracker que ce soit, ne sont jamais proposés.
 
 ### Lot : un dossier entier, sans y toucher
 
